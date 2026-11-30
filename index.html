@@ -1,0 +1,802 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>EKO LIFE 3D</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#101820;color:white;font-family:Arial}
+#game{position:fixed;inset:0}
+canvas{display:block}
+#top{
+position:absolute;top:0;left:0;right:0;padding:13px;
+background:linear-gradient(#000b,transparent);
+display:flex;justify-content:space-between;align-items:center;
+pointer-events:none
+}
+.logo{color:#50edaa;font-size:20px;font-weight:bold}
+.money{background:#172b25;padding:10px;border-radius:12px;color:#5af0a8}
+#playerInfo{
+position:absolute;top:65px;left:12px;
+background:#101c20dd;padding:10px 13px;border-radius:12px;
+font-size:12px
+}
+#map{
+position:absolute;top:12px;right:12px;
+width:145px;height:145px;background:#172a29;
+border:2px solid #54dfa0;border-radius:12px;
+overflow:hidden
+}
+#map canvas{width:100%;height:100%}
+#mapTitle{position:absolute;bottom:3px;left:0;right:0;text-align:center;font-size:10px;background:#0009;padding:4px}
+#location{
+position:absolute;top:178px;right:12px;
+background:#172a25dd;padding:8px 12px;border-radius:10px;font-size:11px
+}
+#controls{
+position:absolute;bottom:20px;left:15px;
+display:grid;grid-template-columns:55px 55px 55px;
+grid-template-rows:55px 55px;
+gap:5px
+}
+.ctrl{
+border:1px solid #ffffff66;
+background:#142d2dcc;color:white;
+border-radius:14px;font-size:23px;
+touch-action:none
+}
+.ctrl:active{background:#36c98c}
+#up{grid-column:2}
+#left{grid-column:1;grid-row:2}
+#down{grid-column:2;grid-row:2}
+#right{grid-column:3;grid-row:2}
+#actions{
+position:absolute;bottom:35px;right:20px;
+display:flex;flex-direction:column;gap:12px
+}
+.action{
+width:65px;height:65px;border-radius:50%;
+border:2px solid #fff8;background:#20a975dd;color:white;
+font-weight:bold;font-size:12px;
+touch-action:none
+}
+#menu{
+position:absolute;bottom:0;left:0;right:0;
+height:58px;background:#10231feF;
+display:flex;justify-content:space-around;align-items:center;
+border-top:1px solid #3d6455
+}
+#menu button{
+background:none;color:white;border:0;font-size:11px;
+}
+#menu button span{display:block;font-size:20px}
+#panel{
+position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+width:88%;max-width:400px;max-height:75%;
+overflow:auto;background:#172a2a;
+border:1px solid #45d89c;border-radius:16px;
+padding:18px;display:none;z-index:10
+}
+#panel h2{color:#50e9a5}
+#panel button{
+background:#26b77b;color:#061b12;
+border:0;padding:12px;border-radius:9px;margin:5px;
+font-weight:bold
+}
+#panel .close{background:#394d4b;color:white}
+#panel p{color:#c8d9d3;font-size:14px}
+#toast{
+position:absolute;top:40%;left:50%;transform:translateX(-50%);
+background:#39ce91;color:#092016;
+padding:12px 18px;border-radius:12px;
+display:none;font-weight:bold
+}
+#loading{
+position:absolute;inset:0;background:#101c20;
+display:flex;align-items:center;justify-content:center;
+font-size:20px;color:#54e6a5;z-index:20
+}
+@media(min-width:700px){
+#controls{left:35px;bottom:85px}
+#actions{right:40px;bottom:100px}
+}
+</style>
+</head>
+
+<body>
+
+<div id="game"></div>
+
+<div id="loading">🌆 Loading EKO LIFE 3D...</div>
+
+<header id="top">
+<div class="logo">🌆 EKO LIFE</div>
+<div class="money" id="money">₦10,000</div>
+</header>
+
+<div id="playerInfo">
+👤 <b id="playerName">Player</b><br>
+⭐ Level 1
+</div>
+
+<div id="map">
+<canvas id="mapCanvas" width="145" height="145"></canvas>
+<div id="mapTitle">LAGOS CITY MAP</div>
+</div>
+
+<div id="location">📍 Agege</div>
+
+<div id="controls">
+<button class="ctrl" id="up">▲</button>
+<button class="ctrl" id="left">◀</button>
+<button class="ctrl" id="down">▼</button>
+<button class="ctrl" id="right">▶</button>
+</div>
+
+<div id="actions">
+<button class="action" onclick="jump()">JUMP</button>
+<button class="action" onclick="interact()">ACTION</button>
+</div>
+
+<div id="menu">
+<button onclick="openPanel('character')"><span>👤</span>Character</button>
+<button onclick="openPanel('map')"><span>🗺️</span>Map</button>
+<button onclick="openPanel('jobs')"><span>💼</span>Jobs</button>
+<button onclick="openPanel('shop')"><span>🛍️</span>Shop</button>
+<button onclick="openPanel('home')"><span>🏠</span>Home</button>
+</div>
+
+<div id="panel">
+<div id="panelContent"></div>
+<button class="close" onclick="closePanel()">CLOSE</button>
+</div>
+
+<div id="toast"></div>
+
+<script type="module">
+import * as THREE from
+'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+// GAME DATA
+let data={
+name:localStorage.getItem('ekoName')||'Player',
+money:Number(localStorage.getItem('ekoMoney')||10000),
+area:'Agege',
+job:'Unemployed',
+cars:[],
+clothes:'Casual'
+};
+
+document.getElementById('playerName').innerText=data.name;
+
+// THREE.JS
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x91c9e9);
+scene.fog=new THREE.Fog(0x91c9e9,45,115);
+
+const camera=new THREE.PerspectiveCamera(
+65,innerWidth/innerHeight,0.1,300
+);
+
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.15;
+document.getElementById('game').appendChild(renderer.domElement);
+
+// LIGHTING
+scene.add(new THREE.HemisphereLight(0xffffff,0x506044,2));
+
+const sun=new THREE.DirectionalLight(0xffffff,2.5);
+sun.position.set(-25,40,20);
+sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+scene.add(sun);
+
+// MATERIALS
+function material(color){
+return new THREE.MeshStandardMaterial({color,roughness:.85});
+}
+
+const green=material(0x3e9b59);
+const road=material(0x343b41);
+const pavement=material(0xb3b0a1);
+const white=material(0xffffff);
+const dark=material(0x292c35);
+
+// OBJECT HELPERS
+function box(parent,x,y,z,w,h,d,mat){
+let mesh=new THREE.Mesh(
+new THREE.BoxGeometry(w,h,d),mat
+);
+mesh.position.set(x,y,z);
+mesh.castShadow=true;
+mesh.receiveShadow=true;
+parent.add(mesh);
+return mesh;
+}
+
+function sphere(parent,x,y,z,r,mat){
+let mesh=new THREE.Mesh(
+new THREE.SphereGeometry(r,16,12),mat
+);
+mesh.position.set(x,y,z);
+mesh.castShadow=true;
+parent.add(mesh);
+return mesh;
+}
+
+// GROUND
+box(scene,0,-.5,0,220,1,220,green);
+
+// ROAD NETWORK
+box(scene,0,.02,0,220,.12,13,road);
+box(scene,0,.03,0,13,.13,220,road);
+
+// Road markings
+for(let i=-100;i<100;i+=12){
+box(scene,i,.11,0,5,.02,.18,white);
+box(scene,0,.11,i,.18,.02,5,white);
+}
+
+// SIDEWALKS
+box(scene,0,.08,8,220,.2,2,pavement);
+box(scene,0,.08,-8,220,.2,2,pavement);
+box(scene,8,.08,0,2,.2,220,pavement);
+box(scene,-8,.08,0,2,.2,220,pavement);
+
+// BUILDINGS
+const buildings=[];
+
+const buildingColors=[
+0xd2a16d,0xc7d5dc,0xe6c6a3,
+0xb4c4ac,0xc7a3a0,0xd8d2b8,
+0x9bb6c4
+];
+
+function createBuilding(x,z,w,h,d,index){
+let group=new THREE.Group();
+group.position.set(x,0,z);
+scene.add(group);
+
+let color=material(buildingColors[index%buildingColors.length]);
+box(group,0,h/2,0,w,h,d,color);
+
+// Roof
+box(group,0,h+.1,0,w+.3,.25,d+.3,dark);
+
+// Windows
+let windowMat=material(0x427b90);
+for(let yy=2;yy<h-1;yy+=2.3){
+for(let xx=-w/2+1;xx<w/2;xx+=2.2){
+box(group,xx,yy,d/2+.02,.9,1,.06,windowMat);
+box(group,xx,yy,-d/2-.02,.9,1,.06,windowMat);
+}
+}
+
+// Door
+box(group,0,1,d/2+.05,1.2,2,.12,dark);
+
+buildings.push({
+x,z,w,d,
+minX:x-w/2,maxX:x+w/2,
+minZ:z-d/2,maxZ:z+d/2
+});
+}
+
+// BUILDINGS AROUND THE ROADS
+let seed=1;
+for(let x=-85;x<=85;x+=17){
+for(let z=-85;z<=85;z+=17){
+if(Math.abs(x)<12||Math.abs(z)<12)continue;
+seed++;
+let w=7+(seed%4);
+let h=5+(seed%6)*1.7;
+let d=7+((seed*3)%4);
+createBuilding(x,z,w,h,d,seed);
+}
+}
+
+// TREES
+function tree(x,z){
+let trunk=material(0x75502e);
+let leaves=material(0x20834a);
+let g=new THREE.Group();
+g.position.set(x,0,z);
+scene.add(g);
+box(g,0,1,0,.5,2,.5,trunk);
+sphere(g,0,2.6,0,1.7,leaves);
+sphere(g,.8,2.4,.3,1.1,leaves);
+sphere(g,-.8,2.4,-.3,1.1,leaves);
+}
+
+for(let i=-90;i<=90;i+=15){
+tree(i,10);
+tree(i,-10);
+tree(10,i);
+tree(-10,i);
+}
+
+// VEHICLES
+function makeCar(x,z,color){
+let group=new THREE.Group();
+group.position.set(x,.1,z);
+scene.add(group);
+
+box(group,0,.6,0,3,1.1,5,material(color));
+box(group,0,1.4,-.2,2.5,1.1,2.7,material(0x5a8ca1));
+
+for(let side of [-1,1]){
+for(let end of [-1,1]){
+let wheel=new THREE.Mesh(
+new THREE.CylinderGeometry(.48,.48,.3,16),
+dark
+);
+wheel.rotation.z=Math.PI/2;
+wheel.position.set(side*1.5,.45,end*1.5);
+group.add(wheel);
+}
+}
+}
+
+makeCar(5,4,0xe3bc30);
+makeCar(-5,-4,0x2c80c0);
+makeCar(4,-10,0xdddddd);
+
+// CHARACTER
+const player=new THREE.Group();
+scene.add(player);
+
+const skin=material(0x8f5938);
+const shirt=material(0x167b56);
+const trousers=material(0x202b3e);
+const shoes=material(0x151515);
+const hair=material(0x211b19);
+
+function limb(parent,x,y,z,r,h,mat){
+let mesh=new THREE.Mesh(
+new THREE.CapsuleGeometry(r,h,4,8),mat
+);
+mesh.position.set(x,y,z);
+parent.add(mesh);
+return mesh;
+}
+
+// Torso
+box(player,0,1.65,0,.9,1.05,.48,shirt);
+
+// Neck
+limb(player,0,2.3,0,.16,.15,skin);
+
+// Head
+sphere(player,0,2.7,0,.43,skin);
+
+// Hair
+sphere(player,0,3.02,-.03,.43,hair);
+
+// Eyes
+sphere(player,-.15,2.77,.37,.045,white);
+sphere(player,.15,2.77,.37,.045,white);
+sphere(player,-.15,2.77,.41,.022,dark);
+sphere(player,.15,2.77,.41,.022,dark);
+
+// Arms
+let leftArm=limb(player,-.6,1.7,0,.14,.65,skin);
+let rightArm=limb(player,.6,1.7,0,.14,.65,skin);
+
+// Legs
+let leftLeg=limb(player,-.24,.65,0,.18,.65,trousers);
+let rightLeg=limb(player,.24,.65,0,.18,.65,trousers);
+
+// Shoes
+box(player,-.24,.15,.16,.4,.2,.65,shoes);
+box(player,.24,.15,.16,.4,.2,.65,shoes);
+
+// Starting position
+player.position.set(0,0,0);
+
+// MOVEMENT
+let keys={};
+let speed=0;
+let velocityY=0;
+let jumping=false;
+let rotation=0;
+
+function setKey(k,v){keys[k]=v}
+
+document.addEventListener('keydown',e=>{
+keys[e.key.toLowerCase()]=true;
+});
+
+document.addEventListener('keyup',e=>{
+keys[e.key.toLowerCase()]=false;
+});
+
+// TOUCH CONTROLS
+function bindButton(id,key){
+let el=document.getElementById(id);
+el.addEventListener('pointerdown',e=>{
+e.preventDefault();
+keys[key]=true;
+});
+['pointerup','pointerleave','pointercancel'].forEach(event=>{
+el.addEventListener(event,()=>keys[key]=false);
+});
+}
+
+bindButton('up','w');
+bindButton('down','s');
+bindButton('left','a');
+bindButton('right','d');
+
+// CAMERA
+camera.position.set(0,6,10);
+
+let cameraAngle=0;
+
+function updateCamera(){
+let target=new THREE.Vector3(
+player.position.x,
+player.position.y+1.5,
+player.position.z
+);
+
+let distance=9;
+let desired=new THREE.Vector3(
+target.x+Math.sin(cameraAngle)*distance,
+target.y+4,
+target.z+Math.cos(cameraAngle)*distance
+);
+
+camera.position.lerp(desired,.09);
+camera.lookAt(target);
+}
+
+// COLLISION
+function blocked(x,z){
+for(let b of buildings){
+if(
+x>b.minX-1&&x<b.maxX+1&&
+z>b.minZ-1&&z<b.maxZ+1
+)return true;
+}
+return false;
+}
+
+// LOCATIONS
+const locations=[
+{name:'Agege',x:0,z:0},
+{name:'Yaba',x:35,z:0},
+{name:'Ikeja',x:-35,z:0},
+{name:'Surulere',x:0,z:35},
+{name:'Lekki',x:0,z:-35},
+{name:'Victoria Island',x:70,z:0},
+{name:'Ikoyi',x:-70,z:0},
+{name:'Mushin',x:35,z:35}
+];
+
+// LOCATION MARKERS
+locations.forEach(loc=>{
+let marker=new THREE.Group();
+marker.position.set(loc.x,.5,loc.z);
+scene.add(marker);
+
+let pin=new THREE.Mesh(
+new THREE.CylinderGeometry(.12,.12,.8,12),
+material(0xffdf40)
+);
+marker.add(pin);
+sphere(marker,0,.5,0,.25,material(0xffdf40));
+});
+
+// MINI MAP
+const mapCanvas=document.getElementById('mapCanvas');
+const ctx=mapCanvas.getContext('2d');
+
+function drawMap(){
+ctx.clearRect(0,0,145,145);
+ctx.fillStyle='#28463b';
+ctx.fillRect(0,0,145,145);
+
+ctx.strokeStyle='#777f7a';
+ctx.lineWidth=8;
+ctx.beginPath();
+ctx.moveTo(0,72);
+ctx.lineTo(145,72);
+ctx.moveTo(72,0);
+ctx.lineTo(72,145);
+ctx.stroke();
+
+locations.forEach(l=>{
+let x=72+l.x*.65;
+let y=72+l.z*.65;
+ctx.fillStyle='#f6d84c';
+ctx.beginPath();
+ctx.arc(x,y,4,0,Math.PI*2);
+ctx.fill();
+});
+
+ctx.fillStyle='#51f1a7';
+ctx.beginPath();
+ctx.arc(72+player.position.x*.65,
+72+player.position.z*.65,5,0,Math.PI*2);
+ctx.fill();
+}
+
+function nearestLocation(){
+let closest=locations[0];
+let dist=Infinity;
+locations.forEach(l=>{
+let d=Math.hypot(
+player.position.x-l.x,
+player.position.z-l.z
+);
+if(d<dist){dist=d;closest=l}
+});
+return closest;
+}
+
+// INTERACTIONS
+function jump(){
+if(!jumping){
+velocityY=.19;
+jumping=true;
+}
+}
+
+function interact(){
+let l=nearestLocation();
+if(Math.hypot(player.position.x-l.x,player.position.z-l.z)<12){
+showToast('You are exploring '+l.name);
+}else{
+showToast('Explore the city!');
+}
+}
+
+// PANEL
+window.openPanel=function(type){
+let panel=document.getElementById('panel');
+let content=document.getElementById('panelContent');
+panel.style.display='block';
+
+if(type==='map'){
+content.innerHTML='<h2>🗺️ Lagos City Map</h2><p>Select a destination to travel there.</p>'+
+locations.map(l=>`<button onclick="travelTo('${l.name}')">${l.name}</button>`).join('');
+}
+
+if(type==='character'){
+content.innerHTML=`
+<h2>👤 Your character</h2>
+<p>Name: ${data.name}</p>
+<p>Outfit: ${data.clothes}</p>
+<p>Current area: ${data.area}</p>
+<h3>Change outfit</h3>
+<button onclick="changeClothes('Casual')">Casual</button>
+<button onclick="changeClothes('Smart')">Smart</button>
+<button onclick="changeClothes('Sport')">Sport</button>`;
+}
+
+if(type==='jobs'){
+content.innerHTML=`
+<h2>💼 Jobs</h2>
+<p>Choose a job to earn virtual money.</p>
+<button onclick="getJob('Shop Assistant',2500)">Shop Assistant — ₦2,500</button>
+<button onclick="getJob('Driver',4000)">Driver — ₦4,000</button>
+<button onclick="getJob('Fashion Designer',6000)">Fashion Designer — ₦6,000</button>
+<button onclick="getJob('Software Developer',10000)">Software Developer — ₦10,000</button>
+<p>Complete a shift to collect your salary.</p>
+<button onclick="work()">WORK NOW</button>`;
+}
+
+if(type==='shop'){
+content.innerHTML=`
+<h2>🛍️ City Shop</h2>
+<p>Buy clothes and supplies.</p>
+<button onclick="buyClothes('Casual',1000)">Casual outfit — ₦1,000</button>
+<button onclick="buyClothes('Smart',3000)">Smart outfit — ₦3,000</button>
+<button onclick="buyClothes('Sport',2500)">Sports outfit — ₦2,500</button>`;
+}
+
+if(type==='home'){
+content.innerHTML=`
+<h2>🏠 Home</h2>
+<p>Welcome to your home in Lagos.</p>
+<p>Your money: ${naira(data.money)}</p>
+<p>Current house: Starter accommodation</p>
+<button onclick="showToast('You are resting at home')">REST</button>
+<button onclick="showToast('Home interior coming soon')">INTERIOR</button>`;
+}
+};
+
+window.closePanel=function(){
+document.getElementById('panel').style.display='none';
+};
+
+window.travelTo=function(name){
+let l=locations.find(x=>x.name===name);
+player.position.set(l.x,0,l.z);
+data.area=name;
+save();
+closePanel();
+showToast('Welcome to '+name);
+};
+
+window.changeClothes=function(name){
+data.clothes=name;
+shirt.color.set(
+name==='Smart'?0x253a8b:
+name==='Sport'?0xe5a12d:0x167b56
+);
+save();
+openPanel('character');
+};
+
+function naira(n){
+return '₦'+n.toLocaleString('en-NG');
+}
+
+function updateMoney(){
+document.getElementById('money').innerText=naira(data.money);
+}
+
+function showToast(msg){
+let t=document.getElementById('toast');
+t.innerText=msg;
+t.style.display='block';
+setTimeout(()=>t.style.display='none',2000);
+}
+
+window.getJob=function(name,salary){
+data.job=name;
+data.salary=salary;
+save();
+showToast('You got a job!');
+};
+
+window.work=function(){
+if(!data.salary){
+showToast('Get a job first!');
+return;
+}
+data.money+=data.salary;
+updateMoney();
+save();
+showToast('You earned '+naira(data.salary));
+};
+
+window.buyClothes=function(name,price){
+if(data.money<price){
+showToast('Not enough money!');
+return;
+}
+data.money-=price;
+changeClothes(name);
+updateMoney();
+save();
+showToast('Outfit purchased!');
+};
+
+function save(){
+localStorage.setItem('ekoMoney',data.money);
+localStorage.setItem('ekoName',data.name);
+localStorage.setItem('ekoGame',JSON.stringify(data));
+}
+
+// LOAD SAVED GAME
+try{
+let old=JSON.parse(localStorage.getItem('ekoGame'));
+if(old)data={...data,...old};
+}catch(e){}
+
+document.getElementById('playerName').innerText=data.name;
+updateMoney();
+
+shirt.color.set(
+data.clothes==='Smart'?0x253a8b:
+data.clothes==='Sport'?0xe5a12d:0x167b56
+);
+
+// ANIMATION
+const clock=new THREE.Clock();
+
+function animate(){
+requestAnimationFrame(animate);
+
+let dt=Math.min(clock.getDelta(),.04);
+let moving=false;
+
+let forward=0;
+let sideways=0;
+
+if(keys.w||keys.arrowup)forward=1;
+if(keys.s||keys.arrowdown)forward=-1;
+if(keys.a||keys.arrowleft)sideways=-1;
+if(keys.d||keys.arrowright)sideways=1;
+
+if(forward||sideways){
+moving=true;
+
+let angle=Math.atan2(sideways,forward)+cameraAngle;
+let dx=Math.sin(angle)*4*dt;
+let dz=Math.cos(angle)*4*dt;
+
+let nx=player.position.x+dx;
+let nz=player.position.z+dz;
+
+if(!blocked(nx,player.position.z))player.position.x=nx;
+if(!blocked(player.position.x,nz))player.position.z=nz;
+
+rotation=Math.atan2(dx,dz);
+player.rotation.y=rotation;
+}
+
+// WALK ANIMATION
+if(moving){
+let t=clock.elapsedTime*10;
+leftLeg.rotation.x=Math.sin(t)*.55;
+rightLeg.rotation.x=-Math.sin(t)*.55;
+leftArm.rotation.x=-Math.sin(t)*.4;
+rightArm.rotation.x=Math.sin(t)*.4;
+}else{
+leftLeg.rotation.x=0;
+rightLeg.rotation.x=0;
+leftArm.rotation.x=0;
+rightArm.rotation.x=0;
+}
+
+// JUMP
+if(jumping){
+player.position.y+=velocityY;
+velocityY-=.012;
+if(player.position.y<=0){
+player.position.y=0;
+jumping=false;
+velocityY=0;
+}
+}
+
+updateCamera();
+drawMap();
+
+let loc=nearestLocation();
+document.getElementById('location').innerText='📍 '+loc.name;
+
+renderer.render(scene,camera);
+}
+
+animate();
+
+// CAMERA ROTATION WITH SWIPE
+let touchX=null;
+renderer.domElement.addEventListener('pointerdown',e=>{
+touchX=e.clientX;
+});
+renderer.domElement.addEventListener('pointermove',e=>{
+if(touchX!==null&&e.buttons){
+let delta=e.clientX-touchX;
+cameraAngle-=delta*.008;
+touchX=e.clientX;
+}
+});
+renderer.domElement.addEventListener('pointerup',()=>touchX=null);
+renderer.domElement.addEventListener('pointercancel',()=>touchX=null);
+
+// RESIZE
+window.addEventListener('resize',()=>{
+camera.aspect=innerWidth/innerHeight;
+camera.updateProjectionMatrix();
+renderer.setSize(innerWidth,innerHeight);
+});
+
+document.getElementById('loading').style.display='none';
+
+</script>
+</body>
+  </html>
+  
