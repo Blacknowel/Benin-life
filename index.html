@@ -1,0 +1,50 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EKO LIFE 3D</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="loading">LOADING EKO LIFE...</div>
+
+<header>
+  <h2>EKO LIFE</h2>
+  <span>☀️ DAY 1</span>
+  <span id="money">₦50,000</span>
+</header>
+
+<div id="message">Welcome to EKO LIFE</div>
+
+<div id="controls">
+  <button onclick="goHome()">🏠 Home</button>
+  <button onclick="toggleRoof()">🏡 Roof</button>
+  <button onclick="toggleCamera()">📷 Camera</button>
+  <button onclick="goOutside()">🚶 Outside</button>
+  <button onclick="openCity()">🌆 City</button>
+</div>
+
+<div id="joystick">
+  <button onclick="movePlayer(0,-1)">▲</button>
+  <div></div>
+  <button onclick="movePlayer(-1,0)">◀</button>
+  <button onclick="movePlayer(1,0)">▶</button>
+  <button onclick="movePlayer(0,1)">▼</button>
+</div>
+
+<div id="cityMenu">
+  <h2>EXPLORE EKO CITY</h2>
+  <button onclick="travel('Lagos Island')">Lagos Island</button>
+  <button onclick="travel('Lekki')">Lekki</button>
+  <button onclick="travel('Victoria Island')">Victoria Island</button>
+  <button onclick="travel('Yaba')">Yaba</button>
+  <button onclick="travel('Ikeja')">Ikeja</button>
+  <button onclick="closeCity()">Close</button>
+</div>
+
+<script type="module" src="game.js"></script>
+</body>
+</html>
