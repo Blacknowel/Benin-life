@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>EKO LIFE: Family & City</title>
+<style>
+:root{--pink:#ff4da6;--gold:#f3c64e;--glass:rgba(13,20,34,.86);--line:rgba(255,255,255,.16)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#8ec9ed;font-family:Inter,Arial,sans-serif;color:#fff}
+#game{position:fixed;inset:0}canvas{display:block}
+#topbar{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:8px;align-items:center;justify-content:space-between;pointer-events:none}
+.brand,.hud,.panel,.toast{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(12px);box-shadow:0 8px 28px #07101e55}
+.brand{padding:9px 13px;border-radius:14px;font-weight:900;letter-spacing:1px;font-size:14px}.brand span{color:var(--pink)}
+.hud{padding:8px 11px;border-radius:12px;font-size:12px;display:flex;gap:12px;flex-wrap:wrap}
+#actions{position:absolute;top:62px;right:10px;display:flex;flex-direction:column;gap:7px;width:148px}
+button,select,input{font:inherit}button{border:1px solid var(--line);background:#202d43;color:#fff;border-radius:11px;padding:10px 12px;font-weight:700;cursor:pointer}button:hover{filter:brightness(1.2)}button.primary{background:linear-gradient(135deg,#ff4da6,#b83fcb);border:0}button.small{padding:8px 9px;font-size:12px}
+.panel{position:absolute;left:10px;bottom:12px;width:min(340px,calc(100vw - 20px));max-height:48vh;overflow:auto;border-radius:17px;padding:13px}
+.panel h2{margin:0 0 8px;font-size:16px}.muted{color:#b9c7da;font-size:12px;line-height:1.45}.row{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:7px 0}.row>*{flex:1;min-width:0}label{font-size:11px;color:#c6d3e3;display:block;margin-bottom:4px}select,input{width:100%;padding:9px;border-radius:9px;background:#101a2a;color:#fff;border:1px solid var(--line)}.stat{font-size:11px;color:#d7e3f3}.bar{height:6px;background:#39465a;border-radius:9px;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:#55d69e;width:80%}
+#message{position:absolute;left:50%;top:17%;transform:translateX(-50%);padding:10px 15px;border-radius:12px;background:var(--glass);border:1px solid var(--line);font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;text-align:center;max-width:85vw}
+#help{position:absolute;right:10px;bottom:12px;max-width:230px;padding:10px 12px;border-radius:12px;background:var(--glass);font-size:11px;color:#d4deeb;line-height:1.5}
+#touch{display:none;position:absolute;left:12px;bottom:16px;width:130px;height:130px;pointer-events:none}
+.pad{position:absolute;pointer-events:auto;width:43px;height:43px;border-radius:50%;background:#18263acc;border:1px solid #ffffff55;display:grid;place-items:center;font-size:18px;user-select:none;touch-action:none}
+#up{left:43px;top:0}#down{left:43px;bottom:0}#left{left:0;top:43px}#right{right:0;top:43px}
+#mobileButtons{display:none;position:absolute;right:12px;bottom:18px;gap:8px;flex-direction:column}
+#mobileButtons button{pointer-events:auto;padding:13px;background:#17243add}
+#chatbox{display:none;position:absolute;right:10px;top:62px;width:min(300px,80vw);padding:12px;border-radius:15px;background:var(--glass);border:1px solid var(--line)}
+#chatlog{height:115px;overflow:auto;font-size:12px;color:#dce7f4;margin-bottom:8px}
+#overlay{position:absolute;inset:0;background:#07101ecc;display:flex;align-items:center;justify-content:center;padding:16px}
+#startcard{width:min(490px,100%);background:#111d30;border:1px solid #ffffff25;border-radius:22px;padding:22px;box-shadow:0 20px 80px #0008}
+#startcard h1{font-size:30px;margin:0 0 5px;letter-spacing:1px}#startcard h1 span{color:var(--pink)}
+#startcard p{color:#c2d0e2;font-size:13px;line-height:1.55}
+#creator{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:14px 0}
+#toast{position:absolute;top:20%;left:50%;transform:translateX(-50%);background:#101b2dcc;border:1px solid var(--line);padding:10px 14px;border-radius:12px;display:none}
+@media(max-width:700px){#touch{display:block}#mobileButtons{display:flex}#help{display:none}#actions{top:62px;width:122px}#actions button{font-size:11px;padding:8px}.hud{font-size:10px;gap:7px}.brand{font-size:12px;padding:8px}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="topbar"><div class="brand">EKO <span>LIFE</span></div><div class="hud"><span>₦<b id="money">2500</b></span><span>Family: <b id="familyCount">3</b></span><span id="clock">08:00</span></div></div>
+<div id="actions">
+<button class="small" id="cameraBtn">Camera: Third person</button>
+<button class="small" id="familyBtn">Switch family</button>
+<button class="small" id="interactBtn">Interact</button>
+<button class="small" id="houseBtn">Enter / exit house</button>
+<button class="small" id="jobBtn">Go to work</button>
+<button class="small" id="buildBtn">House design</button>
+<button class="small" id="chatBtn">Talk to NPC</button>
+<button class="small" id="saveBtn">Save game</button>
+</div>
+<div id="panel" class="panel">
+<h2 id="panelTitle">Welcome to Eko City</h2>
+<div id="panelText" class="muted">Explore the city, meet people, visit places and look after your family. Walk close to a building and press Interact.</div>
+<div class="row"><div><div class="stat">Energy</div><div class="bar"><i id="energyBar"></i></div></div><div><div class="stat">Happiness</div><div class="bar"><i id="happyBar" style="width:90%;background:#f4c84e"></i></div></div></div>
+<div class="row"><button class="small" id="eatBtn">Eat snack −₦50</button><button class="small" id="restBtn">Rest at home</button></div>
+</div>
+<div id="chatbox"><b>Conversation</b><div id="chatlog">NPC: Welcome to Eko City!</div><div class="row"><input id="chatInput" placeholder="Write a message..."><button id="sendChat" class="small">Send</button></div><button id="closeChat" class="small">Close</button></div>
+<div id="help">PC: WASD / arrow keys to move · Mouse drag to look · E interact · C camera · F switch family · H house · Shift run<br>Mobile: use the direction pad and action buttons.</div>
+<div id="message"></div>
+<div id="touch"><div class="pad" id="up">▲</div><div class="pad" id="down">▼</div><div class="pad" id="left">◀</div><div class="pad" id="right">▶</div></div>
+<div id="mobileButtons"><button id="jumpBtn">Jump</button><button id="mobileInteract">Interact</button></div>
+<div id="overlay"><div id="startcard">
+<h1>EKO <span>LIFE</span></h1><b>Family & City — Early Access Prototype</b>
+<p>Create your first character and begin life in an open 3D city. This prototype includes a walkable city, character creator, family switching, house interiors, shops, jobs, NPC conversations and local saving.</p>
+<div id="creator">
+<div><label>Your name</label><input id="playerName" value="Alex"></div>
+<div><label>Character</label><select id="gender"><option>Woman</option><option>Man</option></select></div>
+<div><label>Skin tone</label><select id="skin"><option value="#a96842">Warm brown</option><option value="#6d402e">Deep brown</option><option value="#e5b58d">Light</option><option value="#c9855d">Medium</option></select></div>
+<div><label>Hair style</label><select id="hair"><option value="long">Long</option><option value="short">Short</option><option value="curly">Curly</option></select></div>
+<div><label>Outfit</label><select id="outfit"><option value="#ed3e9a">Pink & white</option><option value="#2879c8">Blue</option><option value="#242b3a">Black</option><option value="#e7b83c">Gold</option></select></div>
+<div><label>Eye colour</label><select id="eyes"><option value="#20150f">Brown</option><option value="#347b9b">Blue</option><option value="#4d8a4a">Green</option></select></div>
+</div>
+<button class="primary" style="width:100%;padding:13px" id="startBtn">Create character & enter city</button>
+<p class="muted">This is a prototype. Online multiplayer, cloud accounts, full voice chat and a complete city economy are future development stages.</p>
+</div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x9bd2f2); scene.fog=new THREE.Fog(0x9bd2f2,65,230);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;document.querySelector('#game').appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xd9efff,0x68714d,2));
+const sun=new THREE.DirectionalLight(0xfff0d2,2.1);sun.position.set(-35,65,30);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
+const mat=(color,roughness=.85)=>new THREE.MeshStandardMaterial({color,roughness});
+const mats={grass:mat(0x72a95b),road:mat(0x424b57),line:mat(0xe9e5d6),side:mat(0xbeb9a7),white:mat(0xe8e7df),glass:new THREE.MeshStandardMaterial({color:0x77c8e7,roughness:.25,metalness:.15}),pink:mat(0xe9479d),gold:mat(0xe9b93d),wood:mat(0x95633d),dark:mat(0x263247),leaf:mat(0x3f8c4b)};
+function box(parent,x,y,z,w,h,d,material){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+function cylinder(parent,x,y,z,r1,r2,h,material,seg=12){const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg),material);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m}
+const ground=box(scene,0,-.35,0,240,.6,240,mats.grass);
+function road(x,z,w,d){box(scene,x,.01,z,w,.12,d,mats.road);if(w>d){for(let a=-w/2+4;a<w/2-2;a+=8)box(scene,x+a,.08,z,.9,.025,.13,mats.line)}else{for(let a=-d/2+4;a<d/2-2;a+=8)box(scene,x,.08,z+a,.13,.025,.9,mats.line)}}
+road(0,0,240,12);road(0,0,12,240);road(0,48,240,10);road(48,0,10,240);road(-48,0,10,240);
+function tree(x,z){cylinder(scene,x,1,z,.28,.38,2,mat(0x795333));const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.5,1),mats.leaf);crown.position.set(x,3,z);crown.castShadow=true;scene.add(crown)}
+for(let i=0;i<55;i++){let x=(Math.random()-.5)*190,z=(Math.random()-.5)*190;if(Math.abs(x)<11||Math.abs(z)<11)continue;tree(x,z)}
+const buildings=[];
+function building(name,x,z,w,d,h,color,type='shop'){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);box(g,0,h/2,0,w,h,d,mat(color));box(g,0,h+.25,0,w+.5,.5,d+.5,mat(0x303b4b));for(let y=2;y<h-1;y+=2.4){for(let xx=-w/2+1;xx<w/2-1;xx+=2.5){box(g,xx,y,d/2+.015,1.25,1.25,.06,mats.glass)}}box(g,0,1.15,d/2+.07,1.5,2.3,.15,mat(0x49352c));const sign=box(g,0,h-.8,d/2+.12,w*.75,.55,.12,mat(type==='home'?0x367f70:0x283b59));buildings.push({name,x,z,w,d,h,type,group:g});return g}
+building('Eko General Hospital',-23,-22,15,12,10,0xe4e9ed,'hospital');
+building('Bright Future School',-24,24,17,12,8,0xf1d38c,'school');
+building('Fashion House',23,-22,12,10,7,0xe9a5bd,'shop');
+building('City Supermarket',24,23,14,12,8,0xd7e0e6,'shop');
+building('Eko Bank',0,-39,13,10,9,0xd7c5a1,'bank');
+building('Family Home',-20,-48,13,12,6,0xf0d6b4,'home');
+building('Luxury Villa',30,-48,18,15,8,0xd5d9e4,'home');
+building('Restaurant',48,22,12,10,7,0xe7b58a,'restaurant');
+building('Police Station',48,-22,13,10,7,0xb8c9d7,'police');
+building('City Office',-48,-22,13,10,8,0xc5d5e2,'job');
+const pool=box(scene,31,0,-30,16,.25,9,mat(0x32b9d6));box(scene,31,.16,-34,16,.15,.5,mats.white);box(scene,31,.16,-26,16,.15,.5,mats.white);
+for(let x=23;x<40;x+=3){cylinder(scene,x,.9,-23,.08,.08,1.8,mat(0xe8e0d1))}
+const homeMarker=new THREE.Mesh(new THREE.TorusGeometry(2,.12,8,32),mat(0x53e4b0));homeMarker.rotation.x=Math.PI/2;homeMarker.position.set(-20,.2,-39);scene.add(homeMarker);
+
+// Interior room, initially hidden
+const interior=new THREE.Group();scene.add(interior);interior.visible=false;
+box(interior,0,-.2,0,22,.4,18,mat(0x9b795a));box(interior,0,5,0,22,.3,18,mat(0xe9e3d7));
+box(interior,0,2.5,-9,22,5,.35,mat(0xf1e6d7));box(interior,-11,2.5,0,.35,5,18,mat(0xf1e6d7));box(interior,11,2.5,0,.35,5,18,mat(0xf1e6d7));
+box(interior,0,2.5,9,22,5,.35,mat(0xf1e6d7));
+box(interior,-5,.8,-5,4,1.2,2.4,mat(0x79543a));box(interior,-5,1.55,-5,4.2,.25,2.6,mat(0xe8d9c8));
+box(interior,4,.6,-5,3,1.1,1.5,mat(0x5b4030));box(interior,4,1.3,-5,3.2,.2,1.7,mat(0xe9d6c2));
+box(interior,0,1.1,3,5,2.2,1,mat(0x8c6042));box(interior,0,2.25,3,5,.18,1.1,mat(0xb28a63));
+for(let x=-8;x<=8;x+=4)box(interior,x,2.5,-8.75,2,1.5,.12,mats.glass);
+
+function makeCharacter({name='Alex',gender='Woman',skin='#a96842',hair='long',outfit='#ed3e9a',eye='#20150f'}={}){
+ const g=new THREE.Group();const s=mat(skin),cloth=mat(outfit),hairmat=mat(gender==='Woman'?0xd8b46b:0x30251e),eyemat=mat(eye),shoe=mat(0x292b35),white=mat(0xf4eee6);
+ const woman=gender==='Woman', torsoH=woman?1.25:1.35, legH=1.15, shoulder=woman?.76:.82;
+ // legs and shoes
+ for(const side of [-1,1]){const leg=box(g,side*.23,legH/2+.08,0,.25,legH,.29,cloth);box(g,side*.23,.13,.07,.3,.22,.48,shoe)}
+ // torso, neck and head
+ box(g,0,legH+.68,0,shoulder,torsoH,.38,cloth);
+ cylinder(g,0,legH+torsoH+.04,0,.14,.14,.28,s);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.43,16,14),s);head.position.set(0,legH+torsoH+.58,0);head.scale.set(.82,1.12,.82);head.castShadow=true;g.add(head);
+ // nose
+ const nose=new THREE.Mesh(new THREE.ConeGeometry(.09,.2,5),s);nose.rotation.x=Math.PI/2;nose.position.set(0,legH+torsoH+.53,.36);g.add(nose);
+ for(const side of [-1,1]){const e=box(g,side*.145,legH+torsoH+.68,.337,.105,.105,.045,eyemat);box(g,side*.145,legH+torsoH+.52,.355,.12,.035,.025,mat(0x704337))}
+ // hair cap and style
+ const cap=new THREE.Mesh(new THREE.SphereGeometry(.45,14,10,0,Math.PI*2,0,Math.PI*.57),hairmat);cap.position.set(0,legH+torsoH+.82,-.015);g.add(cap);
+ if(hair==='long'||(woman&&hair!=='short')){for(const side of [-1,1]){const lock=box(g,side*.34,legH+torsoH+.25,-.02,.16,.95,.3,hairmat);lock.rotation.z=side*-.05}}
+ else if(hair==='curly'){for(let i=0;i<8;i++){const a=i*Math.PI/4;const c=new THREE.Mesh(new THREE.SphereGeometry(.18,8,7),hairmat);c.position.set(Math.cos(a)*.32,legH+torsoH+.87,Math.sin(a)*.25);g.add(c)}}
+ // arms
+ for(const side of [-1,1]){const upper=box(g,side*(shoulder/2+.15),legH+torsoH*.58,0,.23,.82,.25,s);upper.rotation.z=side*-.12;const hand=new THREE.Mesh(new THREE.SphereGeometry(.13,8,7),s);hand.position.set(side*(shoulder/2+.23),legH+.35,.02);g.add(hand)}
+ g.userData={name,gender};return g;
+}
+const family=[];let active=0,player=null,third=true,inside=false,buildMode=false,money=2500,energy=90,happy=90,minute=0;
+function createFamily(cfg){const main=makeCharacter(cfg);main.position.set(0,0,4);scene.add(main);family.push(main);const partner=makeCharacter({name:'Jordan',gender:cfg.gender==='Woman'?'Man':'Woman',skin:'#6d402e',outfit:'#2879c8',hair:'short'});partner.position.set(2,0,5);scene.add(partner);family.push(partner);const child=makeCharacter({name:'Mia',gender:'Woman',skin:cfg.skin,outfit:'#e7b83c',hair:'curly'});child.scale.setScalar(.72);child.position.set(-2,0,5);scene.add(child);family.push(child);player=main;document.querySelector('#familyCount').textContent=family.length}
+function toast(t){const el=document.querySelector('#message');el.textContent=t;el.style.opacity=1;clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.style.opacity=0,2400)}
+function setPanel(title,text){document.querySelector('#panelTitle').textContent=title;document.querySelector('#panelText').textContent=text}
+function nearest(){let p=player.position, best=null,dist=1e9;for(const b of buildings){let d=Math.hypot(p.x-b.x,p.z-b.z);if(d<Math.max(b.w,b.d)/2+5&&d<dist){best=b;dist=d}}return best}
+function interact(){if(inside){toast('You are relaxing at home. Press Enter / exit house to return outside.');return}const b=nearest();if(!b){let d=Math.hypot(player.position.x-31,player.position.z+30);if(d<10){toast('Swimming pool: pool activities are coming soon.');setPanel('Swimming pool','Enjoy the pool area. More swimming activities are planned.');return}toast('Explore the city and walk closer to a building or NPC.');return}
+ if(b.type==='hospital'){setPanel('Eko General Hospital','Your family can visit the hospital. A full healthcare and staff system is planned.');toast('Welcome to Eko General Hospital.')}
+ else if(b.type==='school'){setPanel('Bright Future School','Children can visit school. School lessons and activities are planned.');toast('School: education activities coming soon.')}
+ else if(b.type==='shop'){setPanel(b.name,'Browse fashion, outfits and useful items.');toast('Welcome! Shop features are being developed.')}
+ else if(b.type==='home'){setPanel(b.name,'This is a residential property. Press Enter / exit house to explore a sample interior.');toast('Home nearby. You can enter the sample interior.')}
+ else if(b.type==='job'){setPanel(b.name,'Visit workplaces and choose a career.');toast('Workplace discovered.')}
+ else{setPanel(b.name,'Visit this location and explore.');toast('You discovered '+b.name)}
+}
+function toggleHouse(){if(!inside){inside=true;interior.visible=true;for(const f of family)f.visible=false;player.visible=true;player.position.set(0,0,2);scene.background=new THREE.Color(0x9ab6c5);setPanel('Family home interior','Explore the furnished sample room. Press this button again to return to the city.');toast('Entered house interior.')}else{inside=false;interior.visible=false;for(const f of family)f.visible=true;player.position.set(-20,0,-39);scene.background=new THREE.Color(0x9bd2f2);setPanel('Eko City','You are back outside. Explore the open city.');toast('Returned to Eko City.')}}
+function switchFamily(){if(inside){toast('Exit the house before switching family members.');return}family[active].userData.wasActive=true;active=(active+1)%family.length;player=family[active];toast('Now controlling '+(player.userData.name||'family member'));setPanel('Family control','You are controlling '+(player.userData.name||'a family member')+'.')}
+function work(){if(inside){toast('Leave the house before going to work.');return}money+=350;energy=Math.max(10,energy-12);document.querySelector('#money').textContent=money;document.querySelector('#energyBar').style.width=energy+'%';setPanel('Work completed','You completed a work shift and earned ₦350. Your energy decreased.');toast('You earned ₦350!')}
+function houseDesign(){buildMode=!buildMode;if(buildMode){setPanel('House design mode','Choose a house colour with the buttons below. This changes the sample family home.');const panel=document.querySelector('#panelText');panel.innerHTML='Choose a wall colour: <button class="small" data-color="#f0d6b4">Cream</button> <button class="small" data-color="#c6d8e8">Blue</button> <button class="small" data-color="#e7b1c5">Pink</button>';panel.querySelectorAll('button').forEach(btn=>btn.onclick=()=>{const home=buildings.find(x=>x.name==='Family Home');home.group.children[0].material=mat(btn.dataset.color);toast('House exterior updated!')});}else setPanel('Eko City','House design mode closed.')}
+function talk(){const b=nearest();const person=b?b.name:'a city resident';document.querySelector('#chatbox').style.display='block';document.querySelector('#chatlog').innerHTML='<div>NPC: Hello! Welcome to Eko City.</div><div>You: Nice to meet you.</div><div>NPC: '+(b?'Are you visiting '+person+'?':'Enjoy exploring the neighbourhood!')+'</div>'}
+function save(){const data={money,energy,happy,active,positions:family.map(f=>f.position.toArray()),names:family.map(f=>f.userData.name)};localStorage.setItem('ekoLifeSave',JSON.stringify(data));toast('Game saved on this device.')}
+function load(){try{const d=JSON.parse(localStorage.getItem('ekoLifeSave'));if(d){money=d.money??money;energy=d.energy??energy;happy=d.happy??happy;active=d.active??0;d.positions?.forEach((p,i)=>family[i]?.position.fromArray(p));player=family[active]||family[0];document.querySelector('#money').text
