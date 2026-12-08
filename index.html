@@ -1,0 +1,530 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agric AI Tutor</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0d1711;color:#f4fff5;font-family:Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+header{padding:16px;background:#14271a;border-bottom:1px solid #294832;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+.logo{font-size:21px;font-weight:bold;color:#7ce69a}
+.sub{font-size:11px;color:#9bbba3;margin-top:4px}
+button{cursor:pointer;border:0}
+#newChat{background:#294c32;color:white;padding:10px;border-radius:9px}
+.layout{display:flex;flex:1;min-height:0}
+aside{width:250px;background:#132219;padding:16px;border-right:1px solid #294832;overflow:auto}
+aside h3{font-size:14px;color:#8de5a1}
+.topic{display:block;width:100%;text-align:left;padding:11px;margin:5px 0;border-radius:8px;background:#1d3425;color:#e8f8eb}
+.topic:hover{background:#31583c}
+main{flex:1;display:flex;flex-direction:column;min-width:0}
+#chat{flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:14px;min-height:300px}
+.welcome{max-width:650px;margin:35px auto;text-align:center}
+.welcome h1{font-size:30px;color:#8ceba4}
+.welcome p{color:#b0c8b5;line-height:1.6}
+.suggestions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:20px}
+.suggestions button{padding:10px;background:#203c29;color:#dff9e5;border:1px solid #426c4d;border-radius:20px}
+.message{max-width:850px;width:fit-content;padding:14px 16px;border-radius:15px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.user{align-self:flex-end;background:#27643b}
+.ai{align-self:flex-start;background:#1c3022;border:1px solid #35553c}
+.label{font-size:10px;color:#a7d9b0;margin-bottom:7px;font-weight:bold}
+footer{padding:13px;background:#14271a;border-top:1px solid #294832}
+.inputArea{max-width:900px;margin:auto;display:flex;gap:8px}
+textarea{flex:1;resize:none;min-height:48px;max-height:130px;padding:14px;background:#0c1810;border:1px solid #3b6244;border-radius:13px;color:white;font-size:15px;outline:none}
+#send{width:52px;border-radius:12px;background:#3a9d56;color:white;font-size:20px}
+.hint{text-align:center;font-size:11px;color:#8da994;margin-top:9px}
+#typing{display:none;color:#9ccea7;padding:0 18px 10px;font-size:13px}
+@media(max-width:650px){
+ .layout{display:block}
+ aside{width:100%;height:auto;border-right:0;border-bottom:1px solid #294832}
+ .topic{display:inline-block;width:auto;margin:3px;font-size:12px}
+ aside h3{margin:3px 0 8px}
+ #chat{min-height:350px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div>
+  <div class="logo">🌱 AGRIC AI TUTOR</div>
+  <div class="sub">Your Agricultural Science learning assistant</div>
+ </div>
+ <button id="newChat">＋ New chat</button>
+</header>
+
+<div class="layout">
+<aside>
+ <h3>AGRICULTURAL TOPICS</h3>
+ <div id="topics"></div>
+</aside>
+
+<main>
+ <div id="chat">
+  <div class="welcome" id="welcome">
+   <h1>Welcome to Agric AI 🌱</h1>
+   <p>Ask me Agricultural Science questions, learn topics, get examples and practise examination questions.</p>
+   <div class="suggestions">
+    <button onclick="ask('Explain soil formation')">Soil formation</button>
+    <button onclick="ask('Explain crop production')">Crop production</button>
+    <button onclick="ask('What is animal husbandry?')">Animal husbandry</button>
+    <button onclick="ask('Explain farm tools')">Farm tools</button>
+    <button onclick="ask('Give me Agricultural Science revision questions')">Revision questions</button>
+   </div>
+  </div>
+ </div>
+ <div id="typing">🌱 Agric AI is preparing an answer...</div>
+ <footer>
+  <div class="inputArea">
+   <textarea id="input" placeholder="Ask any Agricultural Science question..." rows="1"></textarea>
+   <button id="send">➤</button>
+  </div>
+  <div class="hint">Agricultural Science • Learning • Explanations • Revision</div>
+ </footer>
+</main>
+</div>
+
+<script>
+const chat=document.getElementById("chat");
+const input=document.getElementById("input");
+const typing=document.getElementById("typing");
+const welcome=document.getElementById("welcome");
+
+const database=[
+{
+name:"Introduction to Agriculture",
+keys:["agriculture","meaning of agriculture","definition of agriculture","importance of agriculture","branches of agriculture"],
+answer:`AGRICULTURE
+
+Agriculture is the science, art and practice of cultivating crops and rearing animals for food, raw materials and other human needs.
+
+BRANCHES OF AGRICULTURE
+1. Crop production – growing crops.
+2. Animal production – rearing farm animals.
+3. Soil science – studying soil.
+4. Agricultural economics – studying farm resources and money.
+5. Agricultural engineering – designing farm machines and structures.
+6. Agricultural extension – educating farmers.
+
+IMPORTANCE
+• Provides food.
+• Creates employment.
+• Provides raw materials for industries.
+• Generates income.
+• Provides foreign exchange.
+• Supports national development.`
+},
+{
+name:"Soil Science",
+keys:["soil","soil formation","soil profile","soil types","soil fertility","soil texture","soil structure","soil erosion","soil conservation","soil ph","humus"],
+answer:`SOIL SCIENCE
+
+Soil is the upper layer of the earth's surface in which plants grow.
+
+FACTORS OF SOIL FORMATION
+1. Parent material.
+2. Climate.
+3. Living organisms.
+4. Relief or topography.
+5. Time.
+
+MAJOR SOIL TYPES
+• Sandy soil: large particles, drains water quickly.
+• Clay soil: very fine particles, holds much water.
+• Loamy soil: mixture of sand, silt and clay; generally suitable for crop production.
+
+SOIL PROFILE
+A soil profile is a vertical section of soil showing its different layers or horizons.
+
+SOIL FERTILITY
+This is the ability of soil to supply essential nutrients to plants in adequate amounts.
+
+WAYS TO IMPROVE SOIL FERTILITY
+• Apply suitable manure and compost.
+• Use recommended fertilisers.
+• Practise crop rotation.
+• Plant cover crops.
+• Control erosion.`
+},
+{
+name:"Crop Production",
+keys:["crop production","planting","seed","germination","nursery","transplanting","crop rotation","mixed cropping","intercropping","harvesting","crop classification"],
+answer:`CROP PRODUCTION
+
+Crop production is the growing of plants for food, income, animal feed and industrial raw materials.
+
+CLASSIFICATION OF CROPS
+1. Cereals: maize, rice, millet and sorghum.
+2. Legumes: beans, groundnut and cowpea.
+3. Roots and tubers: yam, cassava and cocoyam.
+4. Vegetables: tomato, okra and spinach.
+5. Fruits: mango, orange and pawpaw.
+6. Oil crops: oil palm and groundnut.
+
+STAGES OF CROP PRODUCTION
+1. Land preparation.
+2. Seed selection.
+3. Planting.
+4. Weeding.
+5. Fertiliser application.
+6. Pest and disease control.
+7. Harvesting.
+8. Storage and processing.
+
+GERMINATION
+Germination is the process by which a seed begins to grow into a seedling.
+
+CONDITIONS FOR GERMINATION
+• Water.
+• Oxygen.
+• Suitable temperature.
+• A viable seed.`
+},
+{
+name:"Animal Husbandry",
+keys:["animal husbandry","livestock","poultry","cattle","goat","sheep","pig","rabbit","animal production","ruminant","non ruminant","animal feed"],
+answer:`ANIMAL HUSBANDRY
+
+Animal husbandry is the branch of agriculture concerned with breeding, feeding, caring for and managing farm animals.
+
+EXAMPLES OF LIVESTOCK
+• Cattle.
+• Goats.
+• Sheep.
+• Pigs.
+• Rabbits.
+• Poultry.
+
+CLASSIFICATION BY DIGESTIVE SYSTEM
+
+Ruminants:
+Animals with a specialised stomach system that allows them to chew cud. Examples include cattle, goats and sheep.
+
+Non-ruminants:
+Animals that do not chew cud. Examples include pigs and chickens.
+
+IMPORTANCE OF LIVESTOCK
+1. Meat production.
+2. Milk production.
+3. Egg production.
+4. Manure production.
+5. Income generation.
+6. Employment.
+
+GOOD ANIMAL MANAGEMENT
+• Provide clean water.
+• Supply balanced feed.
+• Maintain clean housing.
+• Vaccinate according to veterinary advice.
+• Control parasites.
+• Provide proper ventilation.`
+},
+{
+name:"Farm Tools and Machinery",
+keys:["farm tools","farm machinery","hoe","cutlass","tractor","plough","harrow","wheelbarrow","watering can","sprayer"],
+answer:`FARM TOOLS AND MACHINERY
+
+Farm tools are equipment used to carry out agricultural activities.
+
+SIMPLE FARM TOOLS
+1. Cutlass – clearing weeds and small bushes.
+2. Hoe – making ridges and removing weeds.
+3. Spade – digging and turning soil.
+4. Rake – gathering leaves and levelling soil.
+5. Watering can – watering plants.
+6. Wheelbarrow – transporting farm materials.
+
+FARM MACHINERY
+1. Tractor – provides power for farm operations.
+2. Plough – turns and breaks soil.
+3. Harrow – breaks soil clods and levels the field.
+4. Planter – helps place seeds in the soil.
+
+MAINTENANCE
+• Clean tools after use.
+• Dry metal tools to prevent rust.
+• Sharpen cutting edges when necessary.
+• Store tools properly.
+• Repair damaged handles.`
+},
+{
+name:"Agricultural Economics",
+keys:["agricultural economics","farm management","capital","labour","land","entrepreneur","farm records","profit","loss","farm budgeting","marketing"],
+answer:`AGRICULTURAL ECONOMICS
+
+Agricultural economics studies how farmers use limited resources to produce, distribute and sell agricultural products.
+
+FACTORS OF PRODUCTION
+1. Land – natural resources used in production.
+2. Labour – human effort.
+3. Capital – money, equipment and other man-made resources.
+4. Entrepreneurship – organising and managing production.
+
+FARM RECORDS
+Farm records are written documents showing farm activities and transactions.
+
+EXAMPLES
+• Sales records.
+• Purchase records.
+• Labour records.
+• Production records.
+• Inventory records.
+
+PROFIT
+Profit = Total Revenue − Total Cost.
+
+MARKETING
+Agricultural marketing involves moving farm products from producers to consumers.`
+},
+{
+name:"Pests, Diseases and Weeds",
+keys:["pest","pests","plant disease","crop disease","weed","weeds","weed control","pest control","fungus","bacteria","virus"],
+answer:`PESTS, DISEASES AND WEEDS
+
+PESTS
+Pests are organisms that damage crops or farm animals. Examples include grasshoppers, aphids, weevils and rodents.
+
+WEEDS
+Weeds are unwanted plants growing where they are not needed.
+
+EFFECTS OF WEEDS
+• Compete with crops for nutrients.
+• Compete for sunlight and water.
+• Harbour some crop pests.
+• Reduce crop yield.
+
+METHODS OF WEED CONTROL
+1. Hand pulling.
+2. Hoeing.
+3. Mulching.
+4. Crop rotation.
+5. Appropriate herbicide use.
+
+PLANT DISEASES
+Plant diseases are conditions that interfere with normal plant growth.
+
+CAUSES INCLUDE
+• Fungi.
+• Bacteria.
+• Viruses.
+• Nutrient deficiencies.
+
+GENERAL CONTROL
+• Use healthy planting materials.
+• Practise good field sanitation.
+• Grow resistant varieties where available.
+• Seek correct diagnosis before treatment.`
+},
+{
+name:"Fisheries and Forestry",
+keys:["fisheries","fish farming","aquaculture","fish pond","forestry","forest","fish production","fish preservation"],
+answer:`FISHERIES AND FORESTRY
+
+FISHERIES
+Fisheries deals with catching, producing, processing and managing fish and other aquatic organisms.
+
+AQUACULTURE
+Aquaculture is the farming of fish and other aquatic organisms under controlled conditions.
+
+FISH FARMING SYSTEMS
+• Earthen ponds.
+• Concrete tanks.
+• Plastic tanks.
+• Cages.
+
+IMPORTANCE OF FISH FARMING
+• Provides protein.
+• Creates employment.
+• Generates income.
+• Supports food security.
+
+FORESTRY
+Forestry is the management, conservation and use of forests and forest resources.
+
+IMPORTANCE OF FORESTS
+• Provide timber.
+• Protect wildlife habitats.
+• Reduce soil erosion.
+• Absorb carbon dioxide.
+• Help regulate the environment.`
+},
+{
+name:"Agricultural Extension",
+keys:["agricultural extension","extension officer","extension services","rural development","farmers education"],
+answer:`AGRICULTURAL EXTENSION
+
+Agricultural extension is the process of educating and assisting farmers to improve their farming knowledge, skills and practices.
+
+ROLES OF EXTENSION OFFICERS
+1. Teach improved farming methods.
+2. Demonstrate new technologies.
+3. Share agricultural information.
+4. Help farmers identify production problems.
+5. Connect farmers with useful services.
+
+METHODS OF EXTENSION
+• Individual farm visits.
+• Group meetings.
+• Demonstrations.
+• Radio and television.
+• Agricultural workshops.`
+},
+{
+name:"Farm Irrigation",
+keys:["irrigation","drainage","watering crops","drip irrigation","sprinkler"],
+answer:`IRRIGATION AND DRAINAGE
+
+Irrigation is the artificial supply of water to crops when rainfall is insufficient.
+
+METHODS OF IRRIGATION
+1. Surface irrigation.
+2. Sprinkler irrigation.
+3. Drip irrigation.
+
+ADVANTAGES
+• Supplies water during dry periods.
+• Can increase crop production.
+• Supports year-round farming.
+
+DRAINAGE
+Drainage is the removal of excess water from farmland.
+
+IMPORTANCE
+• Prevents waterlogging.
+• Improves soil aeration.
+• Helps plant roots function properly.`
+}
+];
+
+const topicNames=database.map(x=>x.name);
+const topicBox=document.getElementById("topics");
+
+topicNames.forEach((name,i)=>{
+ const b=document.createElement("button");
+ b.className="topic";
+ b.textContent="📗 "+name;
+ b.onclick=()=>ask("Teach me about "+name);
+ topicBox.appendChild(b);
+});
+
+function addMessage(text,type){
+ welcome.style.display="none";
+ const box=document.createElement("div");
+ box.className="message "+type;
+ const label=document.createElement("div");
+ label.className="label";
+ label.textContent=type==="user"?"YOU":"AGRIC AI TUTOR";
+ const content=document.createElement("div");
+ content.textContent=text;
+ box.append(label,content);
+ chat.appendChild(box);
+ chat.scrollTop=chat.scrollHeight;
+}
+
+function findAnswer(question){
+ const q=question.toLowerCase();
+
+ if(q.includes("hello")||q.includes("good morning")||q.includes("hi agric"))
+ return "Hello! Welcome to Agric AI Tutor 🌱. Which Agricultural Science topic would you like to learn today?";
+
+ if(q.includes("quiz")||q.includes("revision question")||q.includes("test me"))
+ return `AGRICULTURAL SCIENCE PRACTICE QUESTIONS
+
+1. Define agriculture.
+2. State four branches of agriculture.
+3. Mention three types of soil.
+4. What is soil fertility?
+5. Define crop rotation.
+6. State four conditions necessary for seed germination.
+7. What is animal husbandry?
+8. Mention four examples of farm tools.
+9. State three importance of livestock.
+10. Define agricultural marketing.
+
+Try answering them, and send your answers for marking.`;
+
+ if(q.includes("difference between")){
+  if(q.includes("sandy")||q.includes("clay")||q.includes("loam"))
+  return "Sandy soil has large particles and drains water quickly. Clay soil has very fine particles and holds much water. Loamy soil contains a balanced mixture of sand, silt and clay and is generally suitable for crop production.";
+  if(q.includes("ruminant")||q.includes("non-ruminant"))
+  return "Ruminants chew cud and have a specialised stomach system, such as cattle and goats. Non-ruminants do not chew cud, such as pigs and chickens.";
+  return "To explain the difference accurately, tell me the two agricultural terms you want compared.";
+ }
+
+ let best=null;
+ let bestScore=0;
+
+ database.forEach(item=>{
+  let score=0;
+  item.keys.forEach(key=>{
+   if(q.includes(key)) score+=key.split(" ").length;
+  });
+  if(score>bestScore){bestScore=score;best=item;}
+ });
+
+ if(best && bestScore>0){
+  return best.answer+"\n\nWould you like me to explain this topic in more detail or give you examination questions?";
+ }
+
+ if(q.includes("define")||q.includes("what is")){
+  return "I can help explain Agricultural Science definitions. Try including the exact term you want defined, for example: 'What is photosynthesis?' or 'What is soil erosion?'.";
+ }
+
+ return `I couldn't find a reliable matching explanation in my built-in Agricultural Science knowledge yet.
+
+Try asking about:
+• Soil science and soil fertility
+• Crop production and propagation
+• Animal husbandry
+• Farm tools and machinery
+• Agricultural economics
+• Pests, diseases and weeds
+• Fisheries and forestry
+• Agricultural extension
+
+You can also ask me to teach a topic step by step.
+
+Note: This offline version has a built-in knowledge base, not a live ChatGPT-level AI connection.`;
+}
+
+function ask(text){
+ input.value=text;
+ sendMessage();
+}
+
+function sendMessage(){
+ const msg=input.value.trim();
+ if(!msg)return;
+ addMessage(msg,"user");
+ input.value="";
+ input.style.height="48px";
+ typing.style.display="block";
+ setTimeout(()=>{
+  typing.style.display="none";
+  addMessage(findAnswer(msg),"ai");
+ },500);
+}
+
+document.getElementById("send").onclick=sendMessage;
+input.addEventListener("keydown",e=>{
+ if(e.key==="Enter"&&!e.shiftKey){
+  e.preventDefault();
+  sendMessage();
+ }
+});
+input.addEventListener("input",()=>{
+ input.style.height="48px";
+ input.style.height=Math.min(input.scrollHeight,130)+"px";
+});
+document.getElementById("newChat").onclick=()=>{
+ chat.innerHTML="";
+ chat.appendChild(welcome);
+ welcome.style.display="block";
+ input.value="";
+ typing.style.display="none";
+};
+</script>
+</body>
+  </html>
+  
