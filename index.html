@@ -1,0 +1,169 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10251d">
+<title>EKO LIFE 3D</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- LOGIN IS THE FIRST SCREEN -->
+<section id="authScreen">
+  <div class="auth-card">
+    <div class="logo">EKO <span>LIFE</span></div>
+    <p class="subtitle">Your city. Your home. Your life.</p>
+
+    <div class="auth-tabs">
+      <button id="loginTab" class="active" onclick="showAuth('login')">LOG IN</button>
+      <button id="signupTab" onclick="showAuth('signup')">SIGN UP</button>
+    </div>
+
+    <div id="loginForm">
+      <label>Username</label>
+      <input id="loginUsername" autocomplete="username" placeholder="Enter username">
+      <label>Password</label>
+      <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter password">
+      <button class="primary full" onclick="login()">LOG IN TO EKO LIFE</button>
+    </div>
+
+    <div id="signupForm" class="hidden">
+      <label>Choose a username</label>
+      <input id="signupUsername" autocomplete="username" placeholder="Create username">
+      <label>Create password</label>
+      <input id="signupPassword" type="password" autocomplete="new-password" placeholder="Create password">
+      <label>Character name</label>
+      <input id="signupCharacter" placeholder="Your character's name">
+      <button class="primary full" onclick="register()">CREATE ACCOUNT</button>
+    </div>
+
+    <p id="authMessage"></p>
+    <p class="small-note">EKO LIFE 3D · A Nigerian city life simulator</p>
+  </div>
+</section>
+
+<!-- GAME -->
+<main id="gameScreen" class="hidden">
+  <div id="game"></div>
+
+  <header class="hud-top">
+    <div class="player-card">
+      <b id="hudName">Player</b>
+      <span id="hudLocation">My House</span>
+      <strong id="hudMoney">₦38,000</strong>
+    </div>
+    <div class="hud-buttons">
+      <button onclick="openPanel('phonePanel')">PHONE</button>
+      <button onclick="openPanel('mapPanel')">MAP</button>
+      <button onclick="openPanel('characterPanel')">ME</button>
+    </div>
+  </header>
+
+  <div id="placeTitle">MY HOUSE</div>
+  <div id="gameMessage"></div>
+
+  <section class="bottom-hud">
+    <div id="needBars"></div>
+    <div class="mobile-controls">
+      <div id="joystick"><div id="joystickKnob"></div></div>
+      <button id="runButton" onclick="toggleRun()">RUN</button>
+      <button onclick="changeCamera()">CAMERA</button>
+      <button id="interactButton" onclick="interact()" class="hidden">INTERACT</button>
+    </div>
+  </section>
+</main>
+
+<!-- PHONE -->
+<div id="phonePanel" class="panel">
+  <div class="panel-card">
+    <button class="close" onclick="closePanels()">×</button>
+    <h2>EKO PHONE</h2>
+    <div class="app-grid">
+      <button onclick="openPanel('jobsPanel')">💼 Jobs</button>
+      <button onclick="openPanel('mapPanel')">🗺️ City map</button>
+      <button onclick="openPanel('homesPanel')">🏠 Houses</button>
+      <button onclick="openPanel('businessPanel')">🏪 Business</button>
+      <button onclick="openPanel('bankPanel')">🏦 Bank</button>
+      <button onclick="openPanel('needsPanel')">❤️ Needs</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAP -->
+<div id="mapPanel" class="panel">
+  <div class="panel-card">
+    <button class="close" onclick="closePanels()">×</button>
+    <h2>EXPLORE THE CITY</h2>
+    <div id="mapLocations" class="location-grid"></div>
+  </div>
+</div>
+
+<!-- CHARACTER -->
+<div id="characterPanel" class="panel">
+  <div class="panel-card">
+    <button class="close" onclick="closePanels()">×</button>
+    <h2>CHARACTER CUSTOMIZATION</h2>
+    <label>Character name</label>
+    <input id="characterName">
+    <label>Skin colour</label>
+    <input id="skinColour" type="color" value="#8d563a">
+    <label>Clothing colour</label>
+    <input id="shirtColour" type="color" value="#187b57">
+    <label>Hair colour</label>
+    <input id="hairColour" type="color" value="#211914">
+    <button class="primary full" onclick="saveCharacter()">SAVE CHARACTER</button>
+  </div>
+</div>
+
+<!-- JOBS -->
+<div id="jobsPanel" class="panel">
+  <div class="panel-card">
+    <button class="close" onclick="closePanels()">×</button>
+    <h2>JOBS</h2>
+    <div id="jobsList"></div>
+    <button class="primary full" onclick="work()">GO TO WORK · EARN MONEY</button>
+  </div>
+</div>
+
+<!-- HOUSES -->
+<div id="homesPanel" class="panel">
+  <div class="panel-card">
+    <button class="close" onclick="closePanels()">×</button>
+    <h2>HOUSES</h2>
+    <div id="homesList"></div>
+  </div>
+</div>
+
+<!-- BUSINESS -->
+<div id="businessPanel" class="panel">
+  <div class="panel-card">
+    <button class="close" onclick="closePanels()">×</button>
+    <h2>BUSINESS</h2>
+    <div id="businessList"></div>
+  </div>
+</div>
+
+<!-- BANK -->
+<div id="bankPanel" class="panel">
+  <div class="panel-card">
+    <button class="close" onclick="closePanels()">×</button>
+    <h2>MY BANK</h2>
+    <div id="bankDetails"></div>
+  </div>
+</div>
+
+<!-- NEEDS -->
+<div id="needsPanel" class="panel">
+  <div class="panel-card">
+    <button class="close" onclick="closePanels()">×</button>
+    <h2>MY NEEDS</h2>
+    <div id="allNeeds"></div>
+  </div>
+</div>
+
+<script type="module" src="game.js"></script>
+</body>
+  </html>
+  
